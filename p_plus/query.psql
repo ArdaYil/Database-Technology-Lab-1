@@ -1,0 +1,7 @@
+SELECT e.id, e.name AS doctor_name, e.start_date, d.department_name, d.building_number, doc.specialization, doc.room_number
+FROM
+    employee e
+    JOIN department d ON e.department_name = d.department_name
+    JOIN doctor doc ON e.id = doc.employee_id;
+
+SELECT * FROM employee;

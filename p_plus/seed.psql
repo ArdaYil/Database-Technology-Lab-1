@@ -1,0 +1,133 @@
+-- Insert departments
+INSERT INTO
+    department (
+        department_name,
+        building_number,
+        phone_number
+    )
+VALUES (
+        'Cardiology',
+        'B1',
+        '555-1001'
+    ),
+    ('Neurology', 'B2', '555-1002'),
+    (
+        'Orthopedics',
+        'B3',
+        '555-1003'
+    );
+
+-- Insert employees
+INSERT INTO
+    employee (
+        name,
+        department_name,
+        start_date,
+        mentor_id
+    )
+VALUES (
+        'Alice Johnson',
+        'Cardiology',
+        '2020-05-15',
+        NULL
+    ),
+    (
+        'Bob Smith',
+        'Neurology',
+        '2019-03-10',
+        NULL
+    ),
+    (
+        'Carol White',
+        'Orthopedics',
+        '2021-07-22',
+        NULL
+    ),
+    (
+        'David Brown',
+        'Cardiology',
+        '2022-01-11',
+        NULL
+    ),
+    (
+        'Eve Taylor',
+        'Neurology',
+        '2023-04-02',
+        NULL
+    );
+
+-- Set mentor relationships after employees exist
+UPDATE employee e
+SET mentor_id = m.id
+FROM employee m
+WHERE e.name = 'Carol White' AND m.name = 'Alice Johnson';
+
+UPDATE employee e
+SET mentor_id = m.id
+FROM employee m
+WHERE e.name = 'David Brown' AND m.name = 'Carol White';
+
+UPDATE employee e
+SET mentor_id = m.id
+FROM employee m
+WHERE e.name = 'Eve Taylor' AND m.name = 'Bob Smith';
+
+-- Insert doctors (must reference employee IDs)
+INSERT INTO doctor (employee_id, specialization, room_number)
+SELECT id, 'Cardiologist', '101A' FROM employee WHERE name = 'Alice Johnson'
+UNION ALL
+SELECT id, 'Neurologist',  '202B' FROM employee WHERE name = 'Bob Smith'
+UNION ALL
+SELECT id, 'Cardiologist', '103C' FROM employee WHERE name = 'David Brown';
+
+-- Insert nurses
+INSERT INTO nurse (employee_id, degree)
+SELECT id, 'Bachelor of Nursing' FROM employee WHERE name = 'Carol White'
+UNION ALL
+SELECT id, 'Master of Nursing'   FROM employee WHERE name = 'Eve Taylor';
+
+-- Insert patients
+INSERT INTO
+    patient (name, age, diagnoses)
+VALUES (
+        'John Doe',
+        54,
+        'Heart disease'
+    ),
+    ('Maria Gomez', 42, 'Migraine'),
+    (
+        'Liam Chen',
+        29,
+        'Fractured arm'
+    ),
+    (
+        'Emma Svensson',
+        67,
+        'Arrhythmia'
+    );
+
+-- Insert treating relationships
+INSERT INTO treating (doctor_id, patient_id)
+SELECT d.employee_id, p.id
+FROM doctor d
+JOIN employee e ON e.id = d.employee_id
+JOIN patient p ON p.name = 'John Doe'
+WHERE e.name = 'Alice Johnson'
+UNION ALL
+SELECT d.employee_id, p.id
+FROM doctor d
+JOIN employee e ON e.id = d.employee_id
+JOIN patient p ON p.name = 'Emma Svensson'
+WHERE e.name = 'Alice Johnson'
+UNION ALL
+SELECT d.employee_id, p.id
+FROM doctor d
+JOIN employee e ON e.id = d.employee_id
+JOIN patient p ON p.name = 'Maria Gomez'
+WHERE e.name = 'Bob Smith'
+UNION ALL
+SELECT d.employee_id, p.id
+FROM doctor d
+JOIN employee e ON e.id = d.employee_id
+JOIN patient p ON p.name = 'Liam Chen'
+WHERE e.name = 'David Brown';
